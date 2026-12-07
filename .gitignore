@@ -1,0 +1,21 @@
+
+# Entorno virtual de Python
+venv/
+.venv/
+
+# Archivos temporales de Python
+__pycache__/
+*.py[cod]
+
+# Bases de datos locales
+*.db
+*.sqlite
+*.sqlite3
+
+# Variables privadas
+.env
+.env.*
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
