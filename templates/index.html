@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluación Docente | CBTIS 151</title>
+    <!-- CONEXIÓN CON CSS - YA CORREGIDA -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='cbtis.css') }}">
+   <style>
+     .admin-link {
+       color: #aaa;
+       font-size: 0.65rem;
+       text-decoration: none;
+       opacity: 0.35;
+     }
+     .admin-link:hover {
+       opacity: 1;
+       color: #666;
+     }
+     .logo { cursor: pointer; }
+     .pregunta textarea {
+       width: 100%;
+       min-height: 80px;
+       margin-top: 8px;
+       padding: 10px;
+       border-radius: 8px;
+       border: 1px solid #ccc;
+       font-family: inherit;
+       resize: vertical;
+       box-sizing: border-box;
+     }
+   </style>
+</head>
+<body>
+<div class="caja">
+    <header class="encabezado">
+        <img
+            id="logoAdmin"
+            src="{{ url_for('static', filename='cbtis.png') }}"
+            alt="CBTIS DGETI - Halcón"
+            class="logo"
+            title="">
+        <div>
+            <p class="institucion">
+                DGETI • <span>CBTIS 151</span> • ORGULLO HALCÓN 🦅
+            </p>
+            <h1>Evaluación <b>Docente</b></h1>
+            <p class="subtitulo">
+                Centro de Bachillerato Tecnológico Industrial y de Servicios
+            </p>
+            <p class="orgullo">
+                Tu voz importa.
+                <i>Evalúa con orgullo, con respeto y con honestidad.</i>
+            </p>
+        </div>
+    </header>
+
+    {% if error %}
+        <div class="error">{{ error }}</div>
+    {% endif %}
+    {% if mensaje %}
+        <div class="exito">{{ mensaje }}</div>
+    {% endif %}
+
+    <p class="instruccion">
+        Contesta las siguientes preguntas
+        <b>honestamente</b> para evaluar a tu docente.
+        <br>
+        Escribe del 1 al 5 tu nivel de satisfacción y responde las preguntas abiertas al final.
+    </p>
+
+    <p class="escala">
+        1 = Muy mal &nbsp;
+        2 = Mal &nbsp;
+        3 = Regular &nbsp;
+        4 = Bien &nbsp;
+        5 = Excelente ⭐
+    </p>
+
+    <form id="formEvaluacion" method="POST" action="/">
+        <div class="pregunta">
+            <h3>Ingresa tu correo institucional:</h3>
+            <input type="email" name="correo" placeholder="ejemplo@correo.com" required>
+        </div>
+        <div class="pregunta">
+            <h3>Selecciona tu grupo:</h3>
+            <select id="grupoSelect" name="grupo" required>
+                <option value="">Selecciona un grupo</option>
+            </select>
+        </div>
+        <div class="pregunta">
+            <h3>Selecciona al maestro que deseas evaluar:</h3>
+            <select id="maestroSelect" name="maestro" required disabled>
+                <option value="">Primero selecciona un grupo</option>
+            </select>
+        </div>
+
+        <div id="preguntas"></div>
+
+        <div id="preguntasAbiertas"></div>
+
+        <button type="submit" class="btn-enviar">Enviar evaluación →</button>
+    </form>
+
+    <p class="footer">
+        Hecho con orgullo en el
+        <b>CBTIS 151</b> • DGETI • Halcones 🦅
+    </p>
+    <p style="text-align:center; margin-top:2px;">
+      <a href="/admin" class="admin-link">•</a>
+    </p>
+</div>
+
+<script>
+const preguntas = [
+    "¿El docente explica claramente los temas de la materia?",
+    "¿El docente demuestra dominio de los temas que imparte?",
+    "¿El docente utiliza ejemplos para facilitar la comprensión de los temas?",
+    "¿El docente llega puntualmente a sus clases?",
+    "¿El docente fomenta la participación de los estudiantes?",
+    "¿El docente resuelve las dudas de los estudiantes?",
+    "¿El docente utiliza materiales o herramientas que facilitan el aprendizaje?",
+    "¿El docente evalúa de manera justa los trabajos y exámenes?",
+    "¿El docente mantiene un trato respetuoso hacia los estudiantes?",
+    "En general, ¿cómo calificas el desempeño del docente?"
+];
+
+const preguntasAbiertas = [
+    "¿Qué estrategias, ejemplos o actividades utilizadas por el docente te ayudaron más a comprender los temas difíciles de la materia?",
+    "¿De qué manera el docente fomenta un ambiente de respeto, confianza y participación activa entre todos los estudiantes?",
+    "¿Cómo describirías la utilidad y claridad de los comentarios que recibes sobre tus trabajos y exámenes para mejorar tu aprendizaje?",
+    "¿Cómo reacciona o brinda apoyo el docente cuando notas que tú o tus compañeros tienen dificultades académicas o dudas durante la clase?",
+    "Si pudieras sugerir un cambio concreto en la forma de enseñar, evaluar o interactuar de este docente para que la clase sea aún mejor, ¿cuál sería y por qué?"
+];
+
+const contenedor = document.getElementById("preguntas");
+const contenedorAbiertas = document.getElementById("preguntasAbiertas");
+const grupoSelect = document.getElementById("grupoSelect");
+const maestroSelect = document.getElementById("maestroSelect");
+
+preguntas.forEach((pregunta, indice) => {
+    const numero = indice + 1;
+    const contenido = `
+        <div class="pregunta">
+            <h3>${numero}. ${pregunta}</h3>
+            <div class="opciones">
+                ${[1,2,3,4,5].map(valor => `
+                    <label>
+                        <input type="radio" name="pregunta${numero}" value="${valor}" required>
+                        ${valor}
+                    </label>
+                `).join("")}
+            </div>
+        </div>
+    `;
+    contenedor.innerHTML += contenido;
+});
+
+preguntasAbiertas.forEach((pregunta, indice) => {
+    const numero = indice + 1;
+    const contenidoAbierta = `
+        <div class="pregunta">
+            <h3>Abierta ${numero}. ${pregunta}</h3>
+            <textarea name="abierta${numero}" placeholder="Escribe tu respuesta aquí..." required></textarea>
+        </div>
+    `;
+    contenedorAbiertas.innerHTML += contenidoAbierta;
+});
+
+async function cargarGrupos() {
+    try {
+        const res = await fetch("/api/grupos");
+        if (!res.ok) throw new Error("Error al obtener grupos");
+        const grupos = await res.json();
+        grupos.forEach(g => {
+            const option = document.createElement("option");
+            option.value = g.id;
+            option.textContent = `${g.grupo} - ${g.carrera} (${g.semestre}º)`;
+            grupoSelect.appendChild(option);
+        });
+    } catch (err) {
+        console.error("Error cargando grupos:", err);
+    }
+}
+
+grupoSelect.addEventListener("change", async () => {
+    const grupoId = grupoSelect.value;
+    maestroSelect.innerHTML = `<option value="">Cargando maestros...</option>`;
+    maestroSelect.disabled = true;
+    if (!grupoId) {
+        maestroSelect.innerHTML = `<option value="">Primero selecciona un grupo</option>`;
+        return;
+    }
+    try {
+        const res = await fetch(`/api/grupos/${grupoId}/maestros`);
+        if (!res.ok) throw new Error("Error al obtener maestros");
+        const maestros = await res.json();
+        maestroSelect.innerHTML = `<option value="">Selecciona un maestro</option>`;
+        maestros.forEach(m => {
+            const option = document.createElement("option");
+            option.value = m.maestro_id;
+            option.textContent = m.materias ? `${m.maestro} (${m.materias})` : m.maestro;
+            maestroSelect.appendChild(option);
+        });
+        maestroSelect.disabled = false;
+    } catch (err) {
+        console.error("Error cargando maestros:", err);
+        maestroSelect.innerHTML = `<option value="">Error al cargar maestros</option>`;
+    }
+});
+
+cargarGrupos();
+
+document.getElementById("logoAdmin").addEventListener("dblclick", () => {
+  window.location.href = "/admin";
+});
+</script>
+</body>
+</html>

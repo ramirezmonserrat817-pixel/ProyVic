@@ -1,0 +1,360 @@
+/* =================================
+   CBTIS 151 - EVALUACIÓN DOCENTE
+   Diseño institucional - CORREGIDO
+================================= */
+
+:root {
+    --guinda: #9f1d2b;
+    --guinda-oscuro: #650d20;
+    --dorado: #c5a05a;
+    --dorado-claro: #f8e8bd;
+    --azul: #102b46;
+    --azul-claro: #e4edf6;
+    --azul-medio: #c5d7e9;
+    --blanco: #ffffff;
+    --fondo: #e5ebf2;
+    --texto: #263347;
+}
+
+/* CONFIGURACIÓN GENERAL */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    padding: 35px 15px;
+    color: var(--texto);
+    background: linear-gradient(135deg, #09223a, #315e88, #0d2c4a);
+    background-attachment: fixed;
+}
+
+/* CONTENEDOR PRINCIPAL */
+
+.caja {
+    max-width: 850px;
+    margin: auto;
+    background: var(--blanco);
+    border: 3px solid var(--dorado);
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    animation: aparecer 0.7s ease;
+}
+
+/* ENCABEZADO */
+
+.encabezado {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    padding: 30px;
+    background: linear-gradient(120deg, #61081b, #a41725, #650d20);
+    border-bottom: 6px solid var(--dorado);
+    position: relative;
+}
+
+.logo {
+    width: 125px;
+    height: auto;
+    flex-shrink: 0;
+    object-fit: contain;
+    filter: drop-shadow(0 5px 8px rgba(0,0,0,0.2));
+    cursor: pointer;
+}
+
+.institucion {
+    display: inline-block;
+    background: var(--dorado);
+    color: var(--azul);
+    padding: 8px 15px;
+    border-radius: 25px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    margin-bottom: 12px;
+}
+
+.institucion span {
+    color: var(--guinda-oscuro);
+}
+
+.encabezado h1 {
+    font-size: 34px;
+    color: white;
+    font-weight: 900;
+    line-height: 1.2;
+}
+
+.encabezado h1 b {
+    color: #e5bd70;
+}
+
+.subtitulo {
+    font-size: 13px;
+    color: #e0e8f0;
+    margin-top: 8px;
+    line-height: 1.5;
+}
+
+.orgullo {
+    margin-top: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    color: white;
+}
+
+.orgullo i {
+    color: #f2cc80;
+    font-style: normal;
+}
+
+/* MENSAJES */
+
+.error,
+.exito {
+    padding: 15px 18px;
+    margin: 20px 25px 0;
+    border-radius: 12px;
+    font-size: 14px;
+}
+
+.error {
+    background: #fff0f0;
+    color: #a21c2b;
+    border-left: 5px solid var(--guinda);
+}
+
+.exito {
+    background: #edf7ed;
+    color: #27633b;
+    border-left: 5px solid #39834e;
+    font-weight: 600;
+}
+
+/* INSTRUCCIONES */
+
+.instruccion {
+    text-align: center;
+    color: #526071;
+    font-size: 14px;
+    line-height: 1.8;
+    padding: 25px 25px 12px;
+}
+
+.instruccion b {
+    color: var(--guinda);
+}
+
+/* ESCALA DE CALIFICACIÓN */
+
+.escala {
+    margin: 15px 25px 25px;
+    padding: 17px;
+    background: #e4edf6;
+    border: 2px solid var(--dorado);
+    border-radius: 13px;
+    font-size: 13px;
+    color: var(--azul);
+    font-weight: 800;
+    text-align: center;
+    line-height: 1.8;
+}
+
+/* TARJETAS DE PREGUNTAS */
+
+.pregunta {
+    background: linear-gradient(120deg, #edf3f9, #ffffff);
+    border: 1px solid #b7cadd;
+    border-left: 5px solid var(--guinda);
+    border-radius: 16px;
+    padding: 20px;
+    margin: 15px 25px;
+    box-shadow: 0 4px 12px rgba(16,43,70,0.10);
+    transition: 0.25s ease;
+}
+
+.pregunta:hover {
+    border-color: var(--dorado);
+    transform: translateY(-2px);
+    box-shadow: 0 7px 18px rgba(0,0,0,0.10);
+}
+
+.pregunta h3 {
+    font-size: 15px;
+    color: var(--azul);
+    line-height: 1.6;
+    margin-bottom: 15px;
+    font-weight: 750;
+}
+
+/* CAMPOS DE CORREO Y SELECTORES */
+
+input[type="email"],
+select {
+    width: 100%;
+    padding: 14px 15px;
+    border: 1.5px solid #b7cadd;
+    border-radius: 10px;
+    font-size: 14px;
+    color: var(--texto);
+    background: white;
+    outline: none;
+    transition: 0.2s;
+}
+
+input[type="email"]:focus,
+select:focus {
+    border-color: var(--guinda);
+    box-shadow: 0 0 0 4px rgba(159,29,43,0.10);
+}
+
+select:disabled {
+    background: #eeeeee;
+    color: #888;
+    cursor: not-allowed;
+}
+
+/* OPCIONES DE RESPUESTA */
+
+.opciones {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.opciones label {
+    flex: 1;
+    min-width: 48px;
+    text-align: center;
+    background: white;
+    border: 1.5px solid #b7cadd;
+    border-radius: 11px;
+    padding: 12px 0;
+    cursor: pointer;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--azul);
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+/* CORREGIDO: antes era display:none y bloqueaba el required */
+.opciones label input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+}
+
+.opciones label:hover {
+    background: #fff1f1;
+    border-color: var(--guinda);
+    transform: translateY(-3px);
+}
+
+/* RESPUESTA SELECCIONADA */
+
+.opciones label:has(input:checked) {
+    background: var(--guinda);
+    color: white;
+    border-color: var(--guinda);
+    box-shadow: 0 5px 12px rgba(159,29,43,0.22);
+    transform: translateY(-2px);
+}
+
+.opciones label:nth-child(5):has(input:checked) {
+    background: var(--dorado);
+    color: var(--azul);
+    border-color: var(--dorado);
+}
+
+/* BOTÓN DE ENVÍO */
+
+.btn-enviar {
+    display: block;
+    width: calc(100% - 50px);
+    margin: 28px 25px 12px;
+    padding: 17px;
+    background: linear-gradient(100deg, var(--guinda-oscuro), var(--guinda));
+    color: white;
+    border: 2px solid var(--dorado);
+    border-radius: 13px;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    box-shadow: 0 7px 18px rgba(101,13,32,0.22);
+    transition: 0.25s ease;
+}
+
+.btn-enviar:hover {
+    background: var(--azul);
+    transform: translateY(-3px);
+    box-shadow: 0 10px 22px rgba(16,43,70,0.25);
+}
+
+.btn-enviar:active {
+    transform: scale(0.98);
+}
+
+/* PIE DE PÁGINA */
+
+.footer {
+    text-align: center;
+    padding: 22px;
+    background: linear-gradient(110deg, var(--azul), var(--guinda-oscuro));
+    color: white;
+    border-top: 5px solid var(--dorado);
+    font-size: 12px;
+}
+
+.footer b {
+    color: #f4d28d;
+}
+
+/* LINK ESCONDIDO ADMIN - CORREGIDO: ahora sí está en el CSS */
+.admin-link {
+    color: #aaa;
+    font-size: 0.65rem;
+    text-decoration: none;
+    opacity: 0.35;
+}
+.admin-link:hover {
+    opacity: 1;
+    color: #666;
+}
+
+/* EFECTOS DE ENTRADA */
+
+@keyframes aparecer {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* DISEÑO RESPONSIVO */
+
+@media (max-width: 600px) {
+    body { padding: 10px 5px; }
+    .caja { border-radius: 15px; }
+    .encabezado {
+        flex-direction: column;
+        text-align: center;
+        padding: 23px 15px;
+    }
+    .logo { width: 100px; }
+    .encabezado h1 { font-size: 28px; }
+    .institucion { font-size: 9px; letter-spacing: 1px; }
+    .pregunta { margin: 12px; padding: 15px; }
+    .pregunta h3 { font-size: 13px; }
+    .opciones { gap: 7px; }
+    .opciones label { min-width: 38px; padding: 11px 0; }
+    .escala { margin: 12px; }
+    .btn-enviar { width: calc(100% - 24px); margin: 20px 12px; }
+    .footer { padding: 20px 10px; }
+}

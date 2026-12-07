@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Administrador - Evaluación de Maestros</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='cbtis.css') }}">
+  <style>
+    :root{ --guinda:#9f1d2b; --guinda-oscuro:#650d20; --dorado:#c5a05a; --azul:#102b46; }
+    .container{max-width:900px;margin:auto;background:#fff;border:3px solid var(--dorado);border-radius:22px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+    header{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:26px 28px;background:linear-gradient(120deg,#61081b,#a41725,#650d20);border-bottom:6px solid var(--dorado);color:#fff}
+    header h1{font-size:22px;margin:0}
+    header p{font-size:13px;color:#e0e8f0;margin:6px 0 0}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:20px 25px 0}
+    .stat-card{background:linear-gradient(120deg,#edf3f9,#fff);border:1px solid #b7cadd;border-left:5px solid var(--guinda);border-radius:14px;padding:16px}
+    .stat-card span{display:block;font-size:12px;color:#526071;font-weight:700}
+    .stat-card strong{display:block;font-size:26px;color:var(--azul);margin-top:6px}
+    .panel{margin:18px 25px;background:#fff;border:1px solid #b7cadd;border-radius:16px;padding:18px}
+    .panel h2{font-size:16px;color:var(--azul);margin-bottom:14px}
+    .toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+    .filters{display:flex;gap:8px;flex-wrap:wrap}
+    .filters input,.filters select{padding:10px 12px;border:1.5px solid #b7cadd;border-radius:10px;font-size:13px}
+    .table-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;font-size:14px}
+    th{background:var(--azul);color:#fff;padding:12px;text-align:left}
+    td{padding:12px;border-bottom:1px solid #e5ebf2}
+    .badge{padding:5px 10px;border-radius:20px;font-size:12px;font-weight:800}
+    .badge.completada{background:#d4edda;color:#27633b}
+    .badge.pendiente{background:#fff3cd;color:#856404}
+    .badge.observacion{background:#f8d7da;color:#721c24}
+    button{padding:11px 16px;background:var(--guinda);color:#fff;border:none;border-radius:10px;font-weight:800;cursor:pointer}
+    button.secondary{background:#fff;color:var(--guinda);border:1.5px solid var(--guinda)}
+    button.danger{background:#fff;color:#a21c2b;border:1.5px solid #a21c2b;padding:7px 10px;font-size:12px}
+    .empty{text-align:center;color:#888;padding:20px}
+    /* LOGIN */
+    #loginOverlay{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+    .login-card{max-width:420px;width:100%;background:#fff;border:3px solid var(--dorado);border-radius:20px;padding:30px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+    .login-card h2{color:var(--azul);margin-bottom:8px}
+    .login-card p{color:#526071;font-size:14px;margin-bottom:18px}
+    .login-card label{display:block;text-align:left;font-size:13px;font-weight:700;margin-bottom:6px;color:var(--azul)}
+    .login-card input{width:100%;padding:13px;border:1.5px solid #b7cadd;border-radius:10px;margin-bottom:14px;font-size:14px}
+    .login-card button{width:100%;padding:14px;font-size:15px}
+    #loginError{display:none;background:#fff0f0;color:#a21c2b;border-left:5px solid var(--guinda);padding:10px;border-radius:8px;margin-bottom:12px;font-size:13px}
+    @media(max-width:600px){ .stats{grid-template-columns:1fr 1fr} header{flex-direction:column;text-align:center} .panel{margin:12px} }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN - YA SIN CONTRASEÑA EN EL CÓDIGO -->
+  <div id="loginOverlay">
+    <div class="login-card">
+      <div style="font-size:40px">🦅</div>
+      <h2>🔒 Acceso restringido</h2>
+      <p>Panel de Administrador — CBTIS 151<br>Evaluación Docente</p>
+      <div id="loginError">Contraseña incorrecta, intenta de nuevo.</div>
+      <label for="passwordInput">Contraseña</label>
+      <input type="password" id="passwordInput" placeholder="Escribe la contraseña" autocomplete="off" />
+      <button id="loginBtn" type="button">Entrar →</button>
+      <p style="font-size:12px;color:#888;margin-top:14px"><a href="/" style="color:#888">← Volver a la evaluación</a></p>
+    </div>
+  </div>
+
+  <div class="container" id="mainContent" style="display:none;">
+    <header>
+      <div>
+        <h1>Panel de Administrador — Evaluación Docente</h1>
+        <p>Datos reales de tu base de datos encuesta.db • CBTIS 151 🦅</p>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button id="logoutBtn" class="secondary">Cerrar sesión</button>
+      </div>
+    </header>
+
+    <section class="stats">
+      <div class="stat-card"><span>Evaluaciones totales</span><strong id="totalTeachers">0</strong></div>
+      <div class="stat-card"><span>Promedio general</span><strong id="avgScore">0.0</strong></div>
+      <div class="stat-card"><span>Completadas</span><strong id="completedCount">0</strong></div>
+      <div class="stat-card"><span>Pendientes / Observación</span><strong id="pendingCount">0</strong></div>
+    </section>
+
+    <section class="panel">
+      <div class="toolbar">
+        <h2>Listado de evaluaciones reales</h2>
+        <div class="filters">
+          <input type="search" id="searchInput" placeholder="Buscar maestro..." />
+          <select id="filterStatus">
+            <option value="ALL">Todos los estados</option>
+            <option value="Completada">Completada</option>
+            <option value="Pendiente">Pendiente</option>
+            <option value="En observación">En observación</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Maestro</th><th>Departamento</th><th>Calificación</th><th>Estado</th><th>Fecha</th><th>Acciones</th></tr></thead>
+          <tbody id="evalTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+<script>
+  const loginOverlay = document.getElementById("loginOverlay");
+  const mainContent = document.getElementById("mainContent");
+  const passwordInput = document.getElementById("passwordInput");
+  const loginBtn = document.getElementById("loginBtn");
+  const logoutBtn = document.getElementById("logoutBtn");
+  const loginError = document.getElementById("loginError");
+  const searchInput = document.getElementById("searchInput");
+  const filterStatus = document.getElementById("filterStatus");
+  const evalTableBody = document.getElementById("evalTableBody");
+
+  let records = [];
+
+  async function tryLogin() {
+    // ✅ Ahora se verifica en el servidor contra el HASH del .env, no en el JS
+    const res = await fetch("/api/admin/login", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({password: passwordInput.value})
+    });
+    if (res.ok) {
+      loginOverlay.style.display = "none";
+      mainContent.style.display = "block";
+      loginError.style.display = "none";
+      passwordInput.value = "";
+      cargarDatos();
+    } else {
+      loginError.style.display = "block";
+      passwordInput.value = "";
+      passwordInput.focus();
+    }
+  }
+
+  loginBtn.addEventListener("click", tryLogin);
+  passwordInput.addEventListener("keydown", e => { if(e.key==="Enter") tryLogin(); });
+  logoutBtn.addEventListener("click", async () => {
+    await fetch("/api/admin/logout", {method:"POST"});
+    mainContent.style.display = "none";
+    loginOverlay.style.display = "flex";
+    passwordInput.focus();
+  });
+
+  async function cargarDatos(){
+    const res = await fetch("/api/admin/evaluaciones");
+    if(!res.ok) return;
+    records = await res.json();
+    renderStats(); renderTable();
+  }
+
+  function getStatusBadgeClass(s){
+    if(s==="Completada") return "completada";
+    if(s==="En observación") return "observacion";
+    return "pendiente";
+  }
+
+  function renderStats(){
+    const completed = records.filter(r=>r.status==="Completada");
+    const pending = records.filter(r=>r.status!=="Completada");
+    const avg = records.length ? (records.reduce((a,r)=>a+Number(r.score||0),0)/records.length).toFixed(1) : "0.0";
+    document.getElementById("totalTeachers").textContent = records.length;
+    document.getElementById("avgScore").textContent = avg;
+    document.getElementById("completedCount").textContent = completed.length;
+    document.getElementById("pendingCount").textContent = pending.length;
+  }
+
+  function renderTable(){
+    const q = searchInput.value.trim().toLowerCase();
+    const st = filterStatus.value;
+    const filtered = records.filter(r =>
+      r.teacher.toLowerCase().includes(q) && (st==="ALL" || r.status===st)
+    );
+    evalTableBody.innerHTML = "";
+    if(!filtered.length){
+      evalTableBody.innerHTML = `<tr><td colspan="6" class="empty">Aún no hay evaluaciones reales.</td></tr>`;
+      return;
+    }
+    filtered.forEach(item=>{
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><strong>${escapeHtml(item.teacher||"")}</strong><br><small style="color:#888">${escapeHtml(item.materias||"")}</small></td>
+        <td>${escapeHtml(item.department||"")}</td>
+        <td>${Number(item.score).toFixed(1)}</td>
+        <td><span class="badge ${getStatusBadgeClass(item.status)}">${escapeHtml(item.status)}</span></td>
+        <td>${escapeHtml(item.date||"")}</td>
+        <td><button class="danger" data-id="${item.id}">Eliminar</button></td>`;
+      tr.querySelector("button.danger").addEventListener("click", async ()=>{
+        if(!confirm("¿Eliminar esta evaluación?")) return;
+        await fetch(`/api/admin/evaluaciones/${item.id}`, {method:"DELETE"});
+        cargarDatos();
+      });
+      evalTableBody.appendChild(tr);
+    });
+  }
+
+  function escapeHtml(t){ const d=document.createElement("div"); d.textContent=t; return d.innerHTML; }
+  searchInput.addEventListener("input", renderTable);
+  filterStatus.addEventListener("change", renderTable);
+  passwordInput.focus();
+</script>
+</body>
+</html>
